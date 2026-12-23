@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garena Unsubscribe Hub</title>
+  <style>
+    :root { --bg:#070d16; --card:#0d1829; --red:#ff2e43; --blue:#00b4ff; --text:#f0f6fc; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Segoe UI, Arial, sans-serif; }
+    body { background:radial-gradient(circle at top, #141e30, var(--bg) 70%); color:var(--text); min-height:100vh; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid #1e293b; background:rgba(7,13,22,.9); }
+    .logo { font-weight:800; font-size:1.2rem; color:var(--red); letter-spacing:1px; }
+    .hero { text-align:center; padding:42px 16px 24px; }
+    .hero h1 { font-size:2rem; color:#fff; text-shadow:0 0 12px rgba(255,46,67,.7); margin-bottom:8px; }
+    .hero p { color:#94a3b8; font-size:1rem; }
+    .plans { max-width:950px; margin:28px auto; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:20px; }
+    .card { background:var(--card); border:2px solid var(--blue); border-radius:14px; padding:26px 20px; text-align:center; }
+    .card.featured { border-color:var(--red); }
+    .price { font-size:2.3rem; font-weight:800; margin:12px 0 18px; }
+    .btn { width:100%; padding:12px; border:none; border-radius:8px; background:var(--red); color:#fff; font-weight:700; cursor:pointer; font-size:1rem; }
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); justify-content:center; align-items:center; padding:16px; }
+    .modal-box { background:#0f172a; border:2px solid var(--blue); border-radius:12px; padding:24px; width:100%; max-width:420px; }
+    .modal-box input { width:100%; padding:10px; margin:7px 0; border-radius:6px; border:1px solid #334155; background:#020617; color:#fff; }
+    .close { background:#334155; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <header><div class="logo">GARENA UNSUBSCRIBE HUB</div></header>
+  <section class="hero">
+    <h1>SINGLE &amp; DOUBLE UNSUBSCRIBE</h1>
+    <p>FREE FIRE &amp; CC ALL SERVICES • CHEAPEST PRICE GUARANTEED</p>
+  </section>
+
+  <section class="plans" id="plans">Loading plans...</section>
+
+  <div class="modal" id="orderModal">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="color:#00b4ff;margin-bottom:10px;">Place Order</h3>
+      <input type="text" id="uidInput" placeholder="Enter Game UID" />
+      <input type="text" id="accountNameInput" placeholder="Account Name" />
+      <input type="text" id="deviceInput" placeholder="Device (e.g. Android / iOS)" />
+      <input type="text" id="levelInput" placeholder="Account Level" />
+      <input type="text" id="serverInput" placeholder="Server (e.g. IND)" />
+      <input type="text" id="reasonInput" placeholder="Reason / Notes" />
+      <input type="text" id="utrInput" placeholder="Payment UTR / Transaction ID" />
+      <button class="btn" id="confirmBtn">Confirm Order</button>
+      <button class="btn close" onclick="document.getElementById('orderModal').style.display='none'">Cancel</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getFirestore, collection, doc, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCd2mhbsBFUvDgb-wwuiYXAjFytymh2w4A",
+      authDomain: "darkcardx.firebaseapp.com",
+      projectId: "darkcardx",
+      storageBucket: "darkcardx.firebasestorage.app",
+      messagingSenderId: "301684443138",
+      appId: "1:301684443138:web:4535b8e533923ac2453f1b",
+      measurementId: "G-0VVRDQSC32"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    if (location.protocol.startsWith("http")) {
+      try { getAnalytics(app); } catch (_) {}
+    }
+    const db = getFirestore(app);
+    let selectedPlan = null;
+
+    const defaultPlans = [
+      { id: 1, name: "PRIME 1 TO 4", price: 599, featured: false },
+      { id: 2, name: "PRIME 5 TO 6", price: 799, featured: true },
+      { id: 3, name: "PRIME 7 TO 8", price: 1500, featured: false }
+    ];
+
+    onSnapshot(doc(db, "settings", "plans"), (snap) => {
+      const data = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : defaultPlans;
+      document.getElementById("plans").innerHTML = data.map((p, i) => `
+        <div class="card ${p.featured ? 'featured' : ''}">
+          <h3>${p.name}</h3>
+          <div class="price">₹${p.price}</div>
+          <button class="btn" data-index="${i}">BUY NOW</button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".card .btn").forEach(btn => {
+        btn.onclick = () => {
+          selectedPlan = data[btn.dataset.index];
+          document.getElementById("modalTitle").innerText = `${selectedPlan.name} (₹${selectedPlan.price})`;
+          document.getElementById("orderModal").style.display = "flex";
+        };
+      });
+    }, (err) => {
+      console.error(err);
+      document.getElementById("plans").innerHTML = "<p>Plans load nahi ho sake. Firestore rules check karein.</p>";
+    });
+
+    document.getElementById("confirmBtn").onclick = async () => {
+      const uid = document.getElementById("uidInput").value.trim();
+      const accountName = document.getElementById("accountNameInput").value.trim();
+      const device = document.getElementById("deviceInput").value.trim();
+      const level = document.getElementById("levelInput").value.trim();
+      const server = document.getElementById("serverInput").value.trim();
+      const reason = document.getElementById("reasonInput").value.trim();
+      const utr = document.getElementById("utrInput").value.trim();
+
+      if (!uid || !accountName || !utr) return alert("UID, Account Name aur UTR bharna zaroori hai!");
+
+      await addDoc(collection(db, "orders"), {
+        plan: selectedPlan.name,
+        amount: Number(selectedPlan.price),
+        uid,
+        accountName,
+        device,
+        level,
+        server,
+        reason,
+        utr,
+        status: "Pending",
+        createdAt: serverTimestamp()
+      });
+
+      alert("Order submitted successfully!");
+      document.getElementById("orderModal").style.display = "none";
+      ["uidInput","accountNameInput","deviceInput","levelInput","serverInput","reasonInput","utrInput"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    };
+  </script>
+</body>
+</html>
