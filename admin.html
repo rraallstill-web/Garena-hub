@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - darkcardx</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Segoe UI, Arial, sans-serif; }
+    body { background:#020617; color:#f1f5f9; padding:24px; }
+    .login-box { max-width:360px; margin:90px auto; background:#0f172a; padding:28px; border-radius:12px; border:1px solid #334155; }
+    input, select { width:100%; padding:10px; margin:8px 0; border-radius:6px; border:1px solid #334155; background:#020617; color:#fff; }
+    button { padding:10px 14px; border:none; border-radius:6px; background:#00b4ff; color:#020617; font-weight:700; cursor:pointer; }
+    .panel { max-width:1100px; margin:0 auto; display:none; }
+    .card { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:20px; margin-bottom:24px; }
+    .plan-row { display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:10px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { padding:10px; border-bottom:1px solid #1e293b; text-align:left; }
+  </style>
+</head>
+<body>
+
+  <div class="login-box" id="loginBox">
+    <h2 style="color:#ff2e43;margin-bottom:12px;text-align:center;">Admin Login</h2>
+    <input type="text" id="user" placeholder="Username (admin)" />
+    <input type="password" id="pass" placeholder="Password (admin123)" />
+    <button style="width:100%;margin-top:8px;" id="loginBtn">Login</button>
+  </div>
+
+  <div class="panel" id="adminPanel">
+    <h2 style="margin-bottom:20px;">Live Admin Dashboard (darkcardx)</h2>
+
+    <div class="card">
+      <h3 style="color:#38bdf8;margin-bottom:12px;">Manage Prime Plans (Live Sync)</h3>
+      <div id="plansEditor"></div>
+      <button id="savePlansBtn">Save &amp; Publish to Website</button>
+    </div>
+
+    <div class="card">
+      <h3 style="color:#38bdf8;margin-bottom:12px;">Live Customer Orders</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>UID</th>
+              <th>Plan / Amount</th>
+              <th>Device / Server</th>
+              <th>UTR</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCd2mhbsBFUvDgb-wwuiYXAjFytymh2w4A",
+      authDomain: "darkcardx.firebaseapp.com",
+      projectId: "darkcardx",
+      storageBucket: "darkcardx.firebasestorage.app",
+      messagingSenderId: "301684443138",
+      appId: "1:301684443138:web:4535b8e533923ac2453f1b",
+      measurementId: "G-0VVRDQSC32"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let currentPlans = [];
+
+    const defaultPlans = [
+      { id: 1, name: "PRIME 1 TO 4", price: 599, featured: false },
+      { id: 2, name: "PRIME 5 TO 6", price: 799, featured: true },
+      { id: 3, name: "PRIME 7 TO 8", price: 1500, featured: false }
+    ];
+
+    document.getElementById("loginBtn").onclick = () => {
+      if (document.getElementById("user").value === "admin" && document.getElementById("pass").value === "admin123") {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        initAdmin();
+      } else alert("Wrong username or password!");
+    };
+
+    async function initAdmin() {
+      const snap = await getDoc(doc(db, "settings", "plans"));
+      currentPlans = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : defaultPlans;
+      document.getElementById("plansEditor").innerHTML = currentPlans.map((p, i) => `
+        <div class="plan-row">
+          <input type="text" id="pname_${i}" value="${p.name}" />
+          <input type="number" id="pprice_${i}" value="${p.price}" />
+        </div>
+      `).join("");
+
+      onSnapshot(collection(db, "orders"), (snapshot) => {
+        document.getElementById("ordersTable").innerHTML = snapshot.docs.map(d => {
+          const o = d.data();
+          const amt = o.amount ?? o.price ?? "-";
+          return `
+            <tr>
+              <td>${o.accountName || o.name || "-"}</td>
+              <td>${o.uid || "-"}</td>
+              <td>${o.plan || "Service"} (₹${amt})</td>
+              <td>${o.device || "-"} / ${o.server || "-"}</td>
+              <td>${o.utr || "-"}</td>
+              <td>
+                <select data-id="${d.id}" class="statusSelect">
+                  <option ${o.status==='Pending'?'selected':''}>Pending</option>
+                  <option ${o.status==='Completed'?'selected':''}>Completed</option>
+                  <option ${o.status==='Rejected'?'selected':''}>Rejected</option>
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        document.querySelectorAll(".statusSelect").forEach(sel => {
+          sel.onchange = () => updateDoc(doc(db, "orders", sel.dataset.id), { status: sel.value });
+        });
+      });
+    }
+
+    document.getElementById("savePlansBtn").onclick = async () => {
+      const updated = currentPlans.map((p, i) => ({
+        ...p,
+        name: document.getElementById(`pname_${i}`).value,
+        price: Number(document.getElementById(`pprice_${i}`).value)
+      }));
+      await setDoc(doc(db, "settings", "plans"), { list: updated });
+      alert("Live prices updated on website!");
+    };
+  </script>
+</body>
+</html>
