@@ -109,6 +109,12 @@
       text-align: center;
       letter-spacing: 0.5px;
     }
+    .step-note {
+      font-size: 12px;
+      color: #fca5a5;
+      text-align: center;
+      margin-bottom: 12px;
+    }
     .qr-box {
       background: #070507;
       border: 1px dashed rgba(239, 68, 68, 0.5);
@@ -183,6 +189,16 @@
       font-size: 15px;
       cursor: pointer;
     }
+    .summary {
+      background: #140b0d;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #e4e4e7;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
     .msg {
       margin-top: 10px;
       font-size: 13px;
@@ -218,28 +234,38 @@
     </div>
 
     <h2 id="planHeading">PRIME 7 TO 8 (₹1500)</h2>
-
-    <div class="qr-box">
-      <img id="qrImage" alt="Payment QR Code" />
-      <div id="qrPlaceholder" class="qr-placeholder">Payment QR load ho raha hai...</div>
-      <div id="upiRow" class="upi-row">
-        <span>UPI: <strong id="upiText"></strong></span>
-        <button type="button" id="copyUpiBtn" class="btn-copy">Copy</button>
-      </div>
-    </div>
+    <div id="stepNote" class="step-note">Step 1 of 2: Account details bharein, uske baad QR dikhega.</div>
 
     <form id="orderForm">
-      <input type="text" id="uid" placeholder="Enter Game UID" required />
-      <input type="email" id="gmail" placeholder="Enter Gmail Address" required />
-      <input type="text" id="accountName" placeholder="Account Name" required />
-      <input type="text" id="device" placeholder="Device (e.g. Android / iOS)" required />
-      <input type="text" id="level" placeholder="Account Level" required />
-      <input type="text" id="server" placeholder="Server (e.g. IND)" value="IND" required />
-      <input type="text" id="reason" placeholder="Reason / Notes" />
-      <input type="text" id="utr" placeholder="Payment UTR / Transaction ID" required />
+      <div id="detailsStep" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="uid" placeholder="Enter Game UID" required />
+        <input type="email" id="gmail" placeholder="Enter Gmail Address" required />
+        <input type="text" id="accountName" placeholder="Account Name" required />
+        <input type="text" id="device" placeholder="Device (e.g. Android / iOS)" required />
+        <input type="text" id="level" placeholder="Account Level" required />
+        <input type="text" id="server" placeholder="Server (e.g. IND)" value="IND" required />
+        <input type="text" id="reason" placeholder="Reason / Notes" />
 
-      <button type="submit" id="submitBtn" class="btn-confirm">Confirm Order</button>
-      <button type="button" id="cancelBtn" class="btn-cancel">Cancel</button>
+        <button type="button" id="proceedBtn" class="btn-confirm">Proceed to Payment</button>
+        <button type="button" id="cancelBtn" class="btn-cancel">Cancel</button>
+      </div>
+
+      <div id="paymentStep" style="display:none;flex-direction:column;gap:10px;">
+        <div id="orderSummary" class="summary"></div>
+
+        <div class="qr-box">
+          <img id="qrImage" alt="Payment QR Code" />
+          <div id="qrPlaceholder" class="qr-placeholder">Payment QR load ho raha hai...</div>
+          <div id="upiRow" class="upi-row">
+            <span>UPI: <strong id="upiText"></strong></span>
+            <button type="button" id="copyUpiBtn" class="btn-copy">Copy</button>
+          </div>
+        </div>
+
+        <input type="text" id="utr" placeholder="Payment UTR / Transaction ID" required />
+        <button type="submit" id="submitBtn" class="btn-confirm">Confirm Order</button>
+        <button type="button" id="backBtn" class="btn-cancel">Back to Details</button>
+      </div>
     </form>
 
     <div id="statusMsg" class="msg"></div>
@@ -266,6 +292,13 @@
     let selectedPlan = "PRIME 7 TO 8 (₹1500)";
     const planHeading = document.getElementById("planHeading");
     const planTabs = document.querySelectorAll(".plan-tab");
+    const stepNote = document.getElementById("stepNote");
+
+    const detailsStep = document.getElementById("detailsStep");
+    const paymentStep = document.getElementById("paymentStep");
+    const proceedBtn = document.getElementById("proceedBtn");
+    const backBtn = document.getElementById("backBtn");
+    const orderSummary = document.getElementById("orderSummary");
 
     planTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -319,8 +352,52 @@
     const cancelBtn = document.getElementById("cancelBtn");
     const statusMsg = document.getElementById("statusMsg");
 
+    function showStep(step) {
+      if (step === "payment") {
+        detailsStep.style.display = "none";
+        paymentStep.style.display = "flex";
+        stepNote.textContent = "Step 2 of 2: QR scan karke payment karein aur UTR daalein.";
+      } else {
+        paymentStep.style.display = "none";
+        detailsStep.style.display = "flex";
+        stepNote.textContent = "Step 1 of 2: Account details bharein, uske baad QR dikhega.";
+      }
+    }
+
+    proceedBtn.addEventListener("click", () => {
+      const detailIds = ["uid", "gmail", "accountName", "device", "level", "server"];
+      for (const id of detailIds) {
+        const el = document.getElementById(id);
+        if (!el.checkValidity()) {
+          el.reportValidity();
+          return;
+        }
+      }
+
+      const uid = document.getElementById("uid").value.trim();
+      const gmail = document.getElementById("gmail").value.trim();
+      const accountName = document.getElementById("accountName").value.trim();
+      const server = document.getElementById("server").value.trim();
+
+      orderSummary.innerHTML =
+        `<strong>Plan:</strong> ${selectedPlan}<br/>` +
+        `<strong>UID:</strong> ${uid} | <strong>Server:</strong> ${server}<br/>` +
+        `<strong>Account:</strong> ${accountName} | <strong>Gmail:</strong> ${gmail}`;
+
+      statusMsg.className = "msg";
+      statusMsg.textContent = "";
+      showStep("payment");
+    });
+
+    backBtn.addEventListener("click", () => {
+      statusMsg.className = "msg";
+      statusMsg.textContent = "";
+      showStep("details");
+    });
+
     cancelBtn.addEventListener("click", () => {
       form.reset();
+      showStep("details");
       statusMsg.className = "msg";
       statusMsg.textContent = "Form cleared.";
     });
@@ -350,6 +427,7 @@
         await set(newOrderRef, order);
         statusMsg.textContent = `Order saved (${newOrderRef.key}). Gmail: ${order.gmail}`;
         form.reset();
+        showStep("details");
       } catch (err) {
         console.error(err);
         statusMsg.className = "msg err";
