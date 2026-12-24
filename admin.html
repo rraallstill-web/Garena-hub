@@ -1,67 +1,187 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - darkcardx</title>
+  <title>Admin Panel - Firebase Orders & QR</title>
   <style>
-    * { box-sizing:border-box; margin:0; padding:0; font-family:Segoe UI, Arial, sans-serif; }
-    body { background:#020617; color:#f1f5f9; padding:24px; }
-    .login-box { max-width:360px; margin:90px auto; background:#0f172a; padding:28px; border-radius:12px; border:1px solid #334155; }
-    input, select { width:100%; padding:10px; margin:8px 0; border-radius:6px; border:1px solid #334155; background:#020617; color:#fff; }
-    button { padding:10px 14px; border:none; border-radius:6px; background:#00b4ff; color:#020617; font-weight:700; cursor:pointer; }
-    .panel { max-width:1100px; margin:0 auto; display:none; }
-    .card { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:20px; margin-bottom:24px; }
-    .plan-row { display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:10px; }
-    table { width:100%; border-collapse:collapse; font-size:.9rem; }
-    th, td { padding:10px; border-bottom:1px solid #1e293b; text-align:left; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #0b1120;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 20px; color: #38bdf8; }
+    .panel {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #38bdf8;
+    }
+    .qr-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .qr-inputs {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .qr-inputs input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #f8fafc;
+      font-size: 13px;
+      outline: none;
+    }
+    .qr-preview {
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      border: 1px dashed #334155;
+      background: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #94a3b8;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .qr-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .qr-msg { font-size: 12px; color: #4ade80; min-height: 16px; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .controls input, .controls select {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+    .controls input:focus, .controls select:focus { border-color: #38bdf8; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, a.btn {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .primary { background: #0284c7; border-color: #38bdf8; font-weight: 600; }
+    .ok { background: #14532d; border-color: #16a34a; }
+    .danger { background: #7f1d1d; border-color: #dc2626; }
+    .order {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .gmail { color: #4ade80; font-weight: 600; }
+    .time { color: #94a3b8; font-size: 12px; margin-top: 4px; }
+    .meta { font-size: 13px; color: #cbd5e1; margin-top: 8px; line-height: 1.55; }
+    .empty {
+      text-align: center;
+      padding: 36px;
+      background: #0f172a;
+      border-radius: 12px;
+      color: #94a3b8;
+    }
+    .count {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
-
-  <div class="login-box" id="loginBox">
-    <h2 style="color:#ff2e43;margin-bottom:12px;text-align:center;">Admin Login</h2>
-    <input type="text" id="user" placeholder="Username (admin)" />
-    <input type="password" id="pass" placeholder="Password (admin123)" />
-    <button style="width:100%;margin-top:8px;" id="loginBtn">Login</button>
-  </div>
-
-  <div class="panel" id="adminPanel">
-    <h2 style="margin-bottom:20px;">Live Admin Dashboard (darkcardx)</h2>
-
-    <div class="card">
-      <h3 style="color:#38bdf8;margin-bottom:12px;">Manage Prime Plans (Live Sync)</h3>
-      <div id="plansEditor"></div>
-      <button id="savePlansBtn">Save &amp; Publish to Website</button>
-    </div>
-
-    <div class="card">
-      <h3 style="color:#38bdf8;margin-bottom:12px;">Live Customer Orders</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Account</th>
-              <th>UID</th>
-              <th>Plan / Amount</th>
-              <th>Device / Server</th>
-              <th>UTR</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="ordersTable"></tbody>
-        </table>
+  <div class="wrap">
+    <div class="top">
+      <h1>Orders Admin Panel (Firebase Live)</h1>
+      <div class="actions">
+        <a class="btn" href="./index.html">Back to Form</a>
       </div>
     </div>
+
+    <div class="panel">
+      <h2>Payment QR & UPI Update</h2>
+      <div class="qr-grid">
+        <div class="qr-inputs">
+          <input type="text" id="upiInput" placeholder="UPI ID (e.g. name@ybl)" />
+          <input type="text" id="qrUrlInput" placeholder="QR Image URL (https://...) ya neeche se upload karein" />
+          <input type="file" id="qrFileInput" accept="image/*" />
+          <div class="actions">
+            <button type="button" id="saveQrBtn" class="primary">Save QR & UPI</button>
+          </div>
+          <div id="qrMsg" class="qr-msg"></div>
+        </div>
+        <div class="qr-preview" id="qrPreview">No QR</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search by Gmail, UID, Account Name, or UTR..." />
+      <select id="statusFilter">
+        <option value="All">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+    </div>
+
+    <div id="orderCount" class="count"></div>
+    <div id="ordersList"><div class="empty">Loading orders...</div></div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCd2mhbsBFUvDgb-wwuiYXAjFytymh2w4A",
       authDomain: "darkcardx.firebaseapp.com",
+      databaseURL: "https://darkcardx-default-rtdb.firebaseio.com",
       projectId: "darkcardx",
       storageBucket: "darkcardx.firebasestorage.app",
       messagingSenderId: "301684443138",
@@ -70,70 +190,190 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    let currentPlans = [];
+    const db = getDatabase(app);
 
-    const defaultPlans = [
-      { id: 1, name: "PRIME 1 TO 4", price: 599, featured: false },
-      { id: 2, name: "PRIME 5 TO 6", price: 799, featured: true },
-      { id: 3, name: "PRIME 7 TO 8", price: 1500, featured: false }
-    ];
+    const upiInput = document.getElementById("upiInput");
+    const qrUrlInput = document.getElementById("qrUrlInput");
+    const qrFileInput = document.getElementById("qrFileInput");
+    const saveQrBtn = document.getElementById("saveQrBtn");
+    const qrMsg = document.getElementById("qrMsg");
+    const qrPreview = document.getElementById("qrPreview");
 
-    document.getElementById("loginBtn").onclick = () => {
-      if (document.getElementById("user").value === "admin" && document.getElementById("pass").value === "admin123") {
-        document.getElementById("loginBox").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-        initAdmin();
-      } else alert("Wrong username or password!");
-    };
+    let currentQrData = "";
 
-    async function initAdmin() {
-      const snap = await getDoc(doc(db, "settings", "plans"));
-      currentPlans = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : defaultPlans;
-      document.getElementById("plansEditor").innerHTML = currentPlans.map((p, i) => `
-        <div class="plan-row">
-          <input type="text" id="pname_${i}" value="${p.name}" />
-          <input type="number" id="pprice_${i}" value="${p.price}" />
-        </div>
-      `).join("");
+    function showPreview(src) {
+      if (src) {
+        qrPreview.innerHTML = `<img src="${src}" alt="QR Preview" />`;
+      } else {
+        qrPreview.textContent = "No QR";
+      }
+    }
 
-      onSnapshot(collection(db, "orders"), (snapshot) => {
-        document.getElementById("ordersTable").innerHTML = snapshot.docs.map(d => {
-          const o = d.data();
-          const amt = o.amount ?? o.price ?? "-";
-          return `
-            <tr>
-              <td>${o.accountName || o.name || "-"}</td>
-              <td>${o.uid || "-"}</td>
-              <td>${o.plan || "Service"} (₹${amt})</td>
-              <td>${o.device || "-"} / ${o.server || "-"}</td>
-              <td>${o.utr || "-"}</td>
-              <td>
-                <select data-id="${d.id}" class="statusSelect">
-                  <option ${o.status==='Pending'?'selected':''}>Pending</option>
-                  <option ${o.status==='Completed'?'selected':''}>Completed</option>
-                  <option ${o.status==='Rejected'?'selected':''}>Rejected</option>
-                </select>
-              </td>
-            </tr>
-          `;
-        }).join("");
+    onValue(ref(db, "settings/payment"), (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+      upiInput.value = data.upiId || "";
+      currentQrData = data.qrUrl || "";
+      if (currentQrData && !currentQrData.startsWith("data:")) {
+        qrUrlInput.value = currentQrData;
+      }
+      showPreview(currentQrData);
+    });
 
-        document.querySelectorAll(".statusSelect").forEach(sel => {
-          sel.onchange = () => updateDoc(doc(db, "orders", sel.dataset.id), { status: sel.value });
+    qrFileInput.addEventListener("change", () => {
+      const file = qrFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        currentQrData = ev.target.result;
+        qrUrlInput.value = "";
+        showPreview(currentQrData);
+        qrMsg.textContent = "Image ready — Save QR & UPI par click karein.";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    saveQrBtn.addEventListener("click", async () => {
+      const manualUrl = qrUrlInput.value.trim();
+      const finalQr = manualUrl || currentQrData;
+      const upiId = upiInput.value.trim();
+
+      if (!finalQr && !upiId) {
+        qrMsg.style.color = "#f87171";
+        qrMsg.textContent = "Pehle QR image/URL ya UPI ID daalein.";
+        return;
+      }
+
+      saveQrBtn.disabled = true;
+      qrMsg.style.color = "#4ade80";
+      qrMsg.textContent = "Updating QR...";
+
+      try {
+        await set(ref(db, "settings/payment"), {
+          qrUrl: finalQr,
+          upiId,
+          updatedAt: Date.now()
         });
+        qrMsg.textContent = "QR & UPI live update ho gaya!";
+      } catch (err) {
+        qrMsg.style.color = "#f87171";
+        qrMsg.textContent = "Error: " + (err.message || "Save failed");
+      } finally {
+        saveQrBtn.disabled = false;
+      }
+    });
+
+    const ordersList = document.getElementById("ordersList");
+    const orderCount = document.getElementById("orderCount");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+
+    let allEntries = [];
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "Time not available";
+      return new Date(ts).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
       });
     }
 
-    document.getElementById("savePlansBtn").onclick = async () => {
-      const updated = currentPlans.map((p, i) => ({
-        ...p,
-        name: document.getElementById(`pname_${i}`).value,
-        price: Number(document.getElementById(`pprice_${i}`).value)
-      }));
-      await setDoc(doc(db, "settings", "plans"), { list: updated });
-      alert("Live prices updated on website!");
-    };
+    function renderOrders() {
+      const q = searchInput.value.trim().toLowerCase();
+      const selectedStatus = statusFilter.value;
+
+      const filtered = allEntries.filter(([key, o]) => {
+        const orderStatus = o.status || "Pending";
+        const matchesStatus = selectedStatus === "All" || orderStatus === selectedStatus;
+        const haystack = [
+          key,
+          o.gmail || "",
+          o.uid || "",
+          o.accountName || "",
+          o.utr || "",
+          o.device || "",
+          o.server || ""
+        ].join(" ").toLowerCase();
+        return matchesStatus && (!q || haystack.includes(q));
+      });
+
+      orderCount.textContent = `Showing ${filtered.length} of ${allEntries.length} orders`;
+
+      if (!filtered.length) {
+        ordersList.innerHTML = `<div class="empty">Koi matching order nahi mila.</div>`;
+        return;
+      }
+
+      ordersList.innerHTML = filtered.map(([key, o]) => `
+        <div class="order">
+          <div class="row">
+            <strong>${escapeHtml(o.plan || "PRIME 7 TO 8 (₹1500)")} — ${escapeHtml(key)}</strong>
+            <span class="gmail">Gmail: ${escapeHtml(o.gmail || "Not provided")}</span>
+          </div>
+          <div class="time">Order Time: ${escapeHtml(formatTime(o.createdAt))}</div>
+          <div class="meta">
+            UID: <strong>${escapeHtml(o.uid)}</strong> |
+            Account: <strong>${escapeHtml(o.accountName)}</strong> |
+            Device: ${escapeHtml(o.device)} |
+            Level: ${escapeHtml(o.level)} |
+            Server: ${escapeHtml(o.server)}<br/>
+            UTR: <strong>${escapeHtml(o.utr)}</strong> |
+            Notes: ${escapeHtml(o.reason || "-")} |
+            Status: <strong>${escapeHtml(o.status || "Pending")}</strong>
+          </div>
+          <div class="actions" style="margin-top:10px;">
+            <button class="ok" data-action="approve" data-key="${escapeHtml(key)}">Approve</button>
+            <button class="danger" data-action="reject" data-key="${escapeHtml(key)}">Reject</button>
+            <button data-action="delete" data-key="${escapeHtml(key)}">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    onValue(ref(db, "orders"), (snapshot) => {
+      const val = snapshot.val();
+      if (!val) {
+        allEntries = [];
+        orderCount.textContent = "Showing 0 orders";
+        ordersList.innerHTML = `<div class="empty">Abhi koi order nahi mila.</div>`;
+        return;
+      }
+      allEntries = Object.entries(val).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      renderOrders();
+    }, (err) => {
+      orderCount.textContent = "";
+      ordersList.innerHTML = `<div class="empty">Error: ${escapeHtml(err.message)}</div>`;
+    });
+
+    searchInput.addEventListener("input", renderOrders);
+    statusFilter.addEventListener("change", renderOrders);
+
+    ordersList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const key = btn.dataset.key;
+      const action = btn.dataset.action;
+
+      if (action === "approve") {
+        await update(ref(db, `orders/${key}`), { status: "Approved" });
+      } else if (action === "reject") {
+        await update(ref(db, `orders/${key}`), { status: "Rejected" });
+      } else if (action === "delete") {
+        await remove(ref(db, `orders/${key}`));
+      }
+    });
   </script>
 </body>
 </html>
