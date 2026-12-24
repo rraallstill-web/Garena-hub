@@ -1,61 +1,170 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Garena Unsubscribe Hub</title>
+  <title>FF Gmail Re-Subscribe OTP Hub</title>
   <style>
-    :root { --bg:#070d16; --card:#0d1829; --red:#ff2e43; --blue:#00b4ff; --text:#f0f6fc; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:Segoe UI, Arial, sans-serif; }
-    body { background:radial-gradient(circle at top, #141e30, var(--bg) 70%); color:var(--text); min-height:100vh; }
-    header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid #1e293b; background:rgba(7,13,22,.9); }
-    .logo { font-weight:800; font-size:1.2rem; color:var(--red); letter-spacing:1px; }
-    .hero { text-align:center; padding:42px 16px 24px; }
-    .hero h1 { font-size:2rem; color:#fff; text-shadow:0 0 12px rgba(255,46,67,.7); margin-bottom:8px; }
-    .hero p { color:#94a3b8; font-size:1rem; }
-    .plans { max-width:950px; margin:28px auto; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:20px; }
-    .card { background:var(--card); border:2px solid var(--blue); border-radius:14px; padding:26px 20px; text-align:center; }
-    .card.featured { border-color:var(--red); }
-    .price { font-size:2.3rem; font-weight:800; margin:12px 0 18px; }
-    .btn { width:100%; padding:12px; border:none; border-radius:8px; background:var(--red); color:#fff; font-weight:700; cursor:pointer; font-size:1rem; }
-    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); justify-content:center; align-items:center; padding:16px; }
-    .modal-box { background:#0f172a; border:2px solid var(--blue); border-radius:12px; padding:24px; width:100%; max-width:420px; }
-    .modal-box input { width:100%; padding:10px; margin:7px 0; border-radius:6px; border:1px solid #334155; background:#020617; color:#fff; }
-    .close { background:#334155; margin-top:8px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b1120;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #0f172a;
+      border: 1px solid #1d4ed8;
+      border-radius: 16px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: #38bdf8;
+      text-align: center;
+      letter-spacing: 0.4px;
+    }
+    .qr-box {
+      background: #111827;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .qr-box img {
+      max-width: 190px;
+      width: 100%;
+      border-radius: 8px;
+      background: #fff;
+      padding: 6px;
+      display: none;
+      margin: 0 auto 8px;
+    }
+    .qr-placeholder {
+      font-size: 13px;
+      color: #94a3b8;
+      padding: 14px 0;
+    }
+    .upi-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+    .btn-copy {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #38bdf8;
+      background: #0c4a6e;
+      color: #e0f2fe;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    form { display: flex; flex-direction: column; gap: 10px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+    .btn-confirm {
+      margin-top: 6px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #ef4444;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #475569;
+      color: #fff;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: center;
+      color: #4ade80;
+      min-height: 18px;
+    }
+    .err { color: #f87171; }
+    .admin-link {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      color: #94a3b8;
+      font-size: 12px;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
-  <header><div class="logo">GARENA UNSUBSCRIBE HUB</div></header>
-  <section class="hero">
-    <h1>SINGLE &amp; DOUBLE UNSUBSCRIBE</h1>
-    <p>FREE FIRE &amp; CC ALL SERVICES • CHEAPEST PRICE GUARANTEED</p>
-  </section>
+  <div class="card">
+    <h2>PRIME 7 TO 8 (₹1500)</h2>
 
-  <section class="plans" id="plans">Loading plans...</section>
-
-  <div class="modal" id="orderModal">
-    <div class="modal-box">
-      <h3 id="modalTitle" style="color:#00b4ff;margin-bottom:10px;">Place Order</h3>
-      <input type="text" id="uidInput" placeholder="Enter Game UID" />
-      <input type="text" id="accountNameInput" placeholder="Account Name" />
-      <input type="text" id="deviceInput" placeholder="Device (e.g. Android / iOS)" />
-      <input type="text" id="levelInput" placeholder="Account Level" />
-      <input type="text" id="serverInput" placeholder="Server (e.g. IND)" />
-      <input type="text" id="reasonInput" placeholder="Reason / Notes" />
-      <input type="text" id="utrInput" placeholder="Payment UTR / Transaction ID" />
-      <button class="btn" id="confirmBtn">Confirm Order</button>
-      <button class="btn close" onclick="document.getElementById('orderModal').style.display='none'">Cancel</button>
+    <div class="qr-box">
+      <img id="qrImage" alt="Payment QR Code" />
+      <div id="qrPlaceholder" class="qr-placeholder">Payment QR load ho raha hai...</div>
+      <div id="upiRow" class="upi-row">
+        <span>UPI: <strong id="upiText"></strong></span>
+        <button type="button" id="copyUpiBtn" class="btn-copy">Copy</button>
+      </div>
     </div>
+
+    <form id="orderForm">
+      <input type="text" id="uid" placeholder="Enter Game UID" required />
+      <input type="email" id="gmail" placeholder="Enter Gmail Address" required />
+      <input type="text" id="accountName" placeholder="Account Name" required />
+      <input type="text" id="device" placeholder="Device (e.g. Android / iOS)" required />
+      <input type="text" id="level" placeholder="Account Level" required />
+      <input type="text" id="server" placeholder="Server (e.g. IND)" value="IND" required />
+      <input type="text" id="reason" placeholder="Reason / Notes" />
+      <input type="text" id="utr" placeholder="Payment UTR / Transaction ID" required />
+
+      <button type="submit" id="submitBtn" class="btn-confirm">Confirm Order</button>
+      <button type="button" id="cancelBtn" class="btn-cancel">Cancel</button>
+    </form>
+
+    <div id="statusMsg" class="msg"></div>
+    <a class="admin-link" href="./admin.html">Open Admin Panel</a>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, collection, doc, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCd2mhbsBFUvDgb-wwuiYXAjFytymh2w4A",
       authDomain: "darkcardx.firebaseapp.com",
+      databaseURL: "https://darkcardx-default-rtdb.firebaseio.com",
       projectId: "darkcardx",
       storageBucket: "darkcardx.firebasestorage.app",
       messagingSenderId: "301684443138",
@@ -64,71 +173,90 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    if (location.protocol.startsWith("http")) {
-      try { getAnalytics(app); } catch (_) {}
-    }
-    const db = getFirestore(app);
-    let selectedPlan = null;
+    const db = getDatabase(app);
 
-    const defaultPlans = [
-      { id: 1, name: "PRIME 1 TO 4", price: 599, featured: false },
-      { id: 2, name: "PRIME 5 TO 6", price: 799, featured: true },
-      { id: 3, name: "PRIME 7 TO 8", price: 1500, featured: false }
-    ];
+    const qrImage = document.getElementById("qrImage");
+    const qrPlaceholder = document.getElementById("qrPlaceholder");
+    const upiRow = document.getElementById("upiRow");
+    const upiText = document.getElementById("upiText");
+    const copyUpiBtn = document.getElementById("copyUpiBtn");
 
-    onSnapshot(doc(db, "settings", "plans"), (snap) => {
-      const data = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : defaultPlans;
-      document.getElementById("plans").innerHTML = data.map((p, i) => `
-        <div class="card ${p.featured ? 'featured' : ''}">
-          <h3>${p.name}</h3>
-          <div class="price">₹${p.price}</div>
-          <button class="btn" data-index="${i}">BUY NOW</button>
-        </div>
-      `).join("");
+    onValue(ref(db, "settings/payment"), (snapshot) => {
+      const data = snapshot.val();
+      if (data && data.qrUrl) {
+        qrImage.src = data.qrUrl;
+        qrImage.style.display = "block";
+        qrPlaceholder.style.display = "none";
+      } else {
+        qrImage.style.display = "none";
+        qrPlaceholder.style.display = "block";
+        qrPlaceholder.textContent = "QR abhi set nahi hua hai.";
+      }
 
-      document.querySelectorAll(".card .btn").forEach(btn => {
-        btn.onclick = () => {
-          selectedPlan = data[btn.dataset.index];
-          document.getElementById("modalTitle").innerText = `${selectedPlan.name} (₹${selectedPlan.price})`;
-          document.getElementById("orderModal").style.display = "flex";
-        };
-      });
-    }, (err) => {
-      console.error(err);
-      document.getElementById("plans").innerHTML = "<p>Plans load nahi ho sake. Firestore rules check karein.</p>";
+      if (data && data.upiId) {
+        upiText.textContent = data.upiId;
+        upiRow.style.display = "flex";
+      } else {
+        upiRow.style.display = "none";
+      }
     });
 
-    document.getElementById("confirmBtn").onclick = async () => {
-      const uid = document.getElementById("uidInput").value.trim();
-      const accountName = document.getElementById("accountNameInput").value.trim();
-      const device = document.getElementById("deviceInput").value.trim();
-      const level = document.getElementById("levelInput").value.trim();
-      const server = document.getElementById("serverInput").value.trim();
-      const reason = document.getElementById("reasonInput").value.trim();
-      const utr = document.getElementById("utrInput").value.trim();
+    copyUpiBtn.addEventListener("click", async () => {
+      const text = upiText.textContent.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyUpiBtn.textContent = "Copied!";
+        setTimeout(() => (copyUpiBtn.textContent = "Copy"), 1500);
+      } catch {
+        copyUpiBtn.textContent = "Copy failed";
+      }
+    });
 
-      if (!uid || !accountName || !utr) return alert("UID, Account Name aur UTR bharna zaroori hai!");
+    const form = document.getElementById("orderForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const statusMsg = document.getElementById("statusMsg");
 
-      await addDoc(collection(db, "orders"), {
-        plan: selectedPlan.name,
-        amount: Number(selectedPlan.price),
-        uid,
-        accountName,
-        device,
-        level,
-        server,
-        reason,
-        utr,
+    cancelBtn.addEventListener("click", () => {
+      form.reset();
+      statusMsg.className = "msg";
+      statusMsg.textContent = "Form cleared.";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      statusMsg.className = "msg";
+      statusMsg.textContent = "Saving order...";
+
+      const order = {
+        plan: "PRIME 7 TO 8 (₹1500)",
+        uid: document.getElementById("uid").value.trim(),
+        gmail: document.getElementById("gmail").value.trim(),
+        accountName: document.getElementById("accountName").value.trim(),
+        device: document.getElementById("device").value.trim(),
+        level: document.getElementById("level").value.trim(),
+        server: document.getElementById("server").value.trim(),
+        reason: document.getElementById("reason").value.trim(),
+        utr: document.getElementById("utr").value.trim(),
         status: "Pending",
-        createdAt: serverTimestamp()
-      });
+        createdAt: Date.now()
+      };
 
-      alert("Order submitted successfully!");
-      document.getElementById("orderModal").style.display = "none";
-      ["uidInput","accountNameInput","deviceInput","levelInput","serverInput","reasonInput","utrInput"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-    };
+      try {
+        const newOrderRef = push(ref(db, "orders"));
+        await set(newOrderRef, order);
+        statusMsg.textContent = `Order saved (${newOrderRef.key}). Gmail: ${order.gmail}`;
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        statusMsg.className = "msg err";
+        statusMsg.textContent = "Firebase save failed: " + (err.message || "Check DB rules/URL");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
