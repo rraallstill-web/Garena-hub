@@ -243,12 +243,12 @@
     </div>
 
     <div class="plan-tabs" role="tablist" aria-label="Prime Plans">
-      <button type="button" class="plan-tab" data-plan="PRIME 1 TO 4" data-amount="">PRIME 1-4</button>
-      <button type="button" class="plan-tab" data-plan="PRIME 5 TO 6" data-amount="">PRIME 5-6</button>
-      <button type="button" class="plan-tab active" data-plan="PRIME 7 TO 8 (₹1500)" data-amount="1500">PRIME 7-8</button>
+      <button type="button" class="plan-tab" data-plan="PRIME 1 TO 4 (₹500)" data-amount="500">PRIME 1-4</button>
+      <button type="button" class="plan-tab" data-plan="PRIME 5 TO 6 (₹1000)" data-amount="1000">PRIME 5-6</button>
+      <button type="button" class="plan-tab active" data-plan="PRIME 7 TO 8 (₹2000)" data-amount="2000">PRIME 7-8</button>
     </div>
 
-    <h2 id="planHeading">PRIME 7 TO 8 (₹1500)</h2>
+    <h2 id="planHeading">PRIME 7 TO 8 (₹2000)</h2>
     <div id="stepNote" class="step-note">Step 1 of 2: Account details bharein, uske baad QR dikhega.</div>
 
     <form id="orderForm">
@@ -305,8 +305,16 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let selectedPlan = "PRIME 7 TO 8 (₹1500)";
-    let selectedAmount = "1500";
+    const PLAN_LABELS = {
+      prime1_4: "PRIME 1 TO 4",
+      prime5_6: "PRIME 5 TO 6",
+      prime7_8: "PRIME 7 TO 8"
+    };
+
+    let prices = { prime1_4: 500, prime5_6: 1000, prime7_8: 2000 };
+    let selectedKey = "prime7_8";
+    let selectedPlan = "PRIME 7 TO 8 (₹2000)";
+    let selectedAmount = "2000";
     let currentUpiId = "";
 
     const planHeading = document.getElementById("planHeading");
@@ -346,15 +354,40 @@
       payUpiBtn.style.display = "block";
     }
 
-    planTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        planTabs.forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        selectedPlan = tab.dataset.plan;
-        selectedAmount = tab.dataset.amount || "";
-        planHeading.textContent = selectedPlan;
-        updateUpiLink();
+    function applyPlanUI() {
+      const keys = ["prime1_4", "prime5_6", "prime7_8"];
+      planTabs.forEach((tab, idx) => {
+        const key = keys[idx];
+        const amt = Number(prices[key]) || 0;
+        tab.dataset.planKey = key;
+        tab.dataset.amount = String(amt);
+        tab.dataset.plan = `${PLAN_LABELS[key]} (₹${amt})`;
+        tab.classList.toggle("active", key === selectedKey);
       });
+
+      const activeAmt = Number(prices[selectedKey]) || 0;
+      selectedAmount = String(activeAmt);
+      selectedPlan = `${PLAN_LABELS[selectedKey]} (₹${activeAmt})`;
+      planHeading.textContent = selectedPlan;
+      updateUpiLink();
+    }
+
+    planTabs.forEach((tab, idx) => {
+      const keys = ["prime1_4", "prime5_6", "prime7_8"];
+      tab.addEventListener("click", () => {
+        selectedKey = keys[idx];
+        applyPlanUI();
+      });
+    });
+
+    onValue(ref(db, "settings/prices"), (snapshot) => {
+      const data = snapshot.val() || {};
+      prices = {
+        prime1_4: Number(data.prime1_4) > 0 ? Number(data.prime1_4) : 500,
+        prime5_6: Number(data.prime5_6) > 0 ? Number(data.prime5_6) : 1000,
+        prime7_8: Number(data.prime7_8) > 0 ? Number(data.prime7_8) : 2000
+      };
+      applyPlanUI();
     });
 
     onValue(ref(db, "settings/payment"), (snapshot) => {
@@ -456,7 +489,9 @@
       statusMsg.textContent = "Saving order...";
 
       const order = {
+        planKey: selectedKey,
         plan: selectedPlan,
+        amount: Number(selectedAmount) || null,
         uid: document.getElementById("uid").value.trim(),
         gmail: document.getElementById("gmail").value.trim(),
         accountName: document.getElementById("accountName").value.trim(),
@@ -483,6 +518,8 @@
         submitBtn.disabled = false;
       }
     });
+
+    applyPlanUI();
   </script>
 </body>
 </html>
