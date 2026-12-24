@@ -156,6 +156,21 @@
       font-size: 12px;
       cursor: pointer;
     }
+    .btn-upi {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #22c55e;
+      background: linear-gradient(135deg, #16a34a, #14532d);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
     form { display: flex; flex-direction: column; gap: 10px; }
     input {
       width: 100%;
@@ -228,9 +243,9 @@
     </div>
 
     <div class="plan-tabs" role="tablist" aria-label="Prime Plans">
-      <button type="button" class="plan-tab" data-plan="PRIME 1 TO 4">PRIME 1-4</button>
-      <button type="button" class="plan-tab" data-plan="PRIME 5 TO 6">PRIME 5-6</button>
-      <button type="button" class="plan-tab active" data-plan="PRIME 7 TO 8 (₹1500)">PRIME 7-8</button>
+      <button type="button" class="plan-tab" data-plan="PRIME 1 TO 4" data-amount="">PRIME 1-4</button>
+      <button type="button" class="plan-tab" data-plan="PRIME 5 TO 6" data-amount="">PRIME 5-6</button>
+      <button type="button" class="plan-tab active" data-plan="PRIME 7 TO 8 (₹1500)" data-amount="1500">PRIME 7-8</button>
     </div>
 
     <h2 id="planHeading">PRIME 7 TO 8 (₹1500)</h2>
@@ -260,6 +275,7 @@
             <span>UPI: <strong id="upiText"></strong></span>
             <button type="button" id="copyUpiBtn" class="btn-copy">Copy</button>
           </div>
+          <a id="payUpiBtn" class="btn-upi" href="#">Pay via UPI App</a>
         </div>
 
         <input type="text" id="utr" placeholder="Payment UTR / Transaction ID" required />
@@ -290,6 +306,9 @@
     const db = getDatabase(app);
 
     let selectedPlan = "PRIME 7 TO 8 (₹1500)";
+    let selectedAmount = "1500";
+    let currentUpiId = "";
+
     const planHeading = document.getElementById("planHeading");
     const planTabs = document.querySelectorAll(".plan-tab");
     const stepNote = document.getElementById("stepNote");
@@ -300,20 +319,43 @@
     const backBtn = document.getElementById("backBtn");
     const orderSummary = document.getElementById("orderSummary");
 
-    planTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        planTabs.forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        selectedPlan = tab.dataset.plan;
-        planHeading.textContent = selectedPlan;
-      });
-    });
-
     const qrImage = document.getElementById("qrImage");
     const qrPlaceholder = document.getElementById("qrPlaceholder");
     const upiRow = document.getElementById("upiRow");
     const upiText = document.getElementById("upiText");
     const copyUpiBtn = document.getElementById("copyUpiBtn");
+    const payUpiBtn = document.getElementById("payUpiBtn");
+
+    function updateUpiLink() {
+      if (!currentUpiId) {
+        payUpiBtn.style.display = "none";
+        return;
+      }
+      const params = new URLSearchParams({
+        pa: currentUpiId,
+        pn: "Garena Re Subscribe Support",
+        cu: "INR",
+        tn: selectedPlan
+      });
+      if (selectedAmount) params.set("am", selectedAmount);
+
+      payUpiBtn.href = `upi://pay?${params.toString()}`;
+      payUpiBtn.textContent = selectedAmount
+        ? `Pay ₹${selectedAmount} via UPI App`
+        : "Pay via UPI App";
+      payUpiBtn.style.display = "block";
+    }
+
+    planTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        planTabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        selectedPlan = tab.dataset.plan;
+        selectedAmount = tab.dataset.amount || "";
+        planHeading.textContent = selectedPlan;
+        updateUpiLink();
+      });
+    });
 
     onValue(ref(db, "settings/payment"), (snapshot) => {
       const data = snapshot.val();
@@ -328,10 +370,14 @@
       }
 
       if (data && data.upiId) {
-        upiText.textContent = data.upiId;
+        currentUpiId = data.upiId.trim();
+        upiText.textContent = currentUpiId;
         upiRow.style.display = "flex";
+        updateUpiLink();
       } else {
+        currentUpiId = "";
         upiRow.style.display = "none";
+        payUpiBtn.style.display = "none";
       }
     });
 
@@ -356,7 +402,7 @@
       if (step === "payment") {
         detailsStep.style.display = "none";
         paymentStep.style.display = "flex";
-        stepNote.textContent = "Step 2 of 2: QR scan karke payment karein aur UTR daalein.";
+        stepNote.textContent = "Step 2 of 2: QR scan ya Pay via UPI karke UTR daalein.";
       } else {
         paymentStep.style.display = "none";
         detailsStep.style.display = "flex";
@@ -386,6 +432,7 @@
 
       statusMsg.className = "msg";
       statusMsg.textContent = "";
+      updateUpiLink();
       showStep("payment");
     });
 
